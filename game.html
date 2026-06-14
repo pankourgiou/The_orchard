@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Orchard — Steward's Log, Row 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0a0807;
+    --panel:#14110f;
+    --panel-light:#1f1a15;
+    --border:#382e26;
+    --paper:#e6dcc8;
+    --dim:#87796a;
+    --grey:#7fd6e0;
+    --reptile:#b5483f;
+    --insect:#8f9a4a;
+    --nordic:#eef0da;
+    --danger:#e0a23c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(127,214,224,0.05), transparent 60%),
+      radial-gradient(ellipse at 100% 110%, rgba(143,154,74,0.05), transparent 55%),
+      var(--void);
+    color:var(--paper);
+    font-family:'IBM Plex Mono', monospace;
+    padding:20px;
+  }
+  .frame{
+    position:relative;
+    width:min(880px, 96vw);
+    background:linear-gradient(180deg, var(--panel), #110e0c);
+    border:1px solid var(--border);
+    border-radius:3px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.4), 0 30px 80px rgba(0,0,0,.75), inset 0 0 120px rgba(0,0,0,.5);
+    overflow:hidden;
+  }
+  .frame::after{
+    content:'';
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    mix-blend-mode:overlay;
+    opacity:.55;
+    z-index:5;
+  }
+
+  header{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    padding:22px 28px 18px;
+    border-bottom:1px solid var(--border);
+  }
+  .title-block{display:flex; align-items:center; gap:14px;}
+  .sigil{
+    width:34px; height:34px; flex:none;
+    border:1px solid var(--dim);
+    transform:rotate(45deg);
+    position:relative;
+    animation:spin 40s linear infinite;
+  }
+  .sigil::before{
+    content:''; position:absolute; inset:6px;
+    border:1px solid var(--reptile);
+    transform:rotate(45deg);
+  }
+  @keyframes spin{ to{ transform:rotate(405deg); } }
+  .title-block h1{
+    font-family:'Special Elite', monospace;
+    font-size:1.5rem;
+    letter-spacing:3px;
+    margin:0;
+  }
+  .title-block .sub{
+    font-size:.68rem;
+    letter-spacing:3px;
+    color:var(--dim);
+    margin-top:5px;
+  }
+  .rec{
+    display:flex; align-items:center; gap:8px;
+    font-size:.65rem; letter-spacing:2px; color:var(--danger);
+    white-space:nowrap; padding-top:4px;
+  }
+  .rec-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--danger);
+    animation:pulse 1.6s ease-in-out infinite;
+    flex:none;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.25;} }
+
+  .status-bar{
+    display:flex; flex-wrap:wrap; gap:22px;
+    padding:14px 28px;
+    border-bottom:1px solid var(--border);
+    background:rgba(0,0,0,.18);
+    font-size:.62rem;
+  }
+  .gauge{display:flex; flex-direction:column; gap:5px; min-width:96px;}
+  .gauge-label{
+    display:flex; justify-content:space-between;
+    letter-spacing:2px; color:var(--dim);
+  }
+  .gauge-track{height:4px; background:rgba(255,255,255,.07); border-radius:2px; overflow:hidden;}
+  .gauge-fill{height:100%; width:40%; transition:width .6s ease, background .6s ease; background:var(--paper);}
+  .frag{
+    margin-left:auto; display:flex; align-items:center; gap:10px;
+    color:var(--dim); letter-spacing:2px;
+  }
+  .frag-marks{display:flex; gap:4px;}
+  .frag-mark{
+    width:9px; height:9px; border:1px solid var(--dim); border-radius:1px;
+    transition:background .4s ease, border-color .4s ease;
+  }
+  .frag-mark.on{background:var(--danger); border-color:var(--danger);}
+
+  .stage{position:relative;}
+  #terminal{
+    padding:30px 28px 10px;
+    min-height:230px;
+    font-family:'Special Elite', monospace;
+    font-size:.98rem;
+    line-height:1.85;
+    white-space:pre-wrap;
+    cursor:pointer;
+  }
+  .cursor{
+    display:inline-block;
+    width:8px; height:1em;
+    background:var(--paper);
+    vertical-align:text-bottom;
+    margin-left:2px;
+    animation:blink 1s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+  .skip-hint{
+    position:absolute; right:28px; bottom:8px;
+    font-size:.6rem; letter-spacing:2px; color:var(--dim);
+    opacity:0; transition:opacity .4s ease;
+    font-family:'IBM Plex Mono', monospace;
+    pointer-events:none;
+  }
+  .skip-hint.show{opacity:.55;}
+
+  #choices{
+    display:flex; flex-direction:column; gap:10px;
+    padding:6px 28px 28px;
+  }
+  .choice-btn{
+    text-align:left;
+    background:var(--panel-light);
+    border:1px solid var(--border);
+    color:var(--paper);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    letter-spacing:.5px;
+    line-height:1.5;
+    padding:13px 16px;
+    border-radius:2px;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+    animation:fadein .5s ease both;
+  }
+  .choice-btn::before{content:'▸  '; color:var(--dim);}
+  .choice-btn:hover, .choice-btn:focus-visible{
+    border-color:var(--paper);
+    background:#291f17;
+    transform:translateX(3px);
+  }
+  .choice-btn:focus-visible{outline:1px dashed var(--grey); outline-offset:2px;}
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .restart-btn{
+    align-self:flex-start;
+    background:transparent;
+    border:1px solid var(--danger);
+    color:var(--danger);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.75rem;
+    letter-spacing:3px;
+    padding:12px 22px;
+    border-radius:2px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .restart-btn:hover{background:var(--danger); color:#1a1410;}
+
+  /* start overlay */
+  #start-overlay{
+    position:absolute; inset:0; z-index:10;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; gap:18px; padding:40px;
+    background:radial-gradient(ellipse at center, #1a1410 0%, #0a0807 75%);
+  }
+  #start-overlay h1{
+    font-family:'Special Elite', monospace;
+    font-size:2.1rem; letter-spacing:6px; margin:0;
+  }
+  #start-overlay .case-no{
+    font-size:.7rem; letter-spacing:4px; color:var(--dim);
+  }
+  #start-overlay p{
+    max-width:480px; font-size:.78rem; line-height:1.8; color:var(--dim);
+    margin:0;
+  }
+  #start-overlay button{
+    margin-top:6px;
+    background:transparent;
+    border:1px solid var(--paper);
+    color:var(--paper);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem; letter-spacing:4px;
+    padding:14px 30px;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  #start-overlay button:hover{background:var(--paper); color:#1a1410;}
+
+  .sr-only{
+    position:absolute; width:1px; height:1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap;
+  }
+
+  @media (max-width:520px){
+    header{padding:18px 18px 14px;}
+    .status-bar{padding:12px 18px; gap:14px;}
+    #terminal{padding:22px 18px 8px; font-size:.92rem;}
+    #choices{padding:6px 18px 22px;}
+    .gauge{min-width:80px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .sigil, .rec-dot, .cursor{animation:none;}
+    .choice-btn{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="frame">
+
+  <div id="start-overlay">
+    <div class="case-no">STEWARD'S LOG — VAT 114 // ROW 9 // CLASSIFIED</div>
+    <h1>THE ORCHARD</h1>
+    <p>
+      A seed-vault that grows people instead of grain, run jointly by four
+      non-terrestrial departments under the Cradle Accord. You walk the rows.
+      You cull what's spoiled. Today, something in Row 9 sang back.
+    </p>
+    <button id="begin-btn">BEGIN THE SHIFT</button>
+  </div>
+
+  <header>
+    <div class="title-block">
+      <div class="sigil" aria-hidden="true"></div>
+      <div>
+        <h1>THE ORCHARD</h1>
+        <div class="sub">STEWARD'S LOG // SHIFT <span id="shift-num">11,406</span></div>
+      </div>
+    </div>
+    <div class="rec"><span class="rec-dot" aria-hidden="true"></span> ANOMALY</div>
+  </header>
+
+  <div class="status-bar">
+    <div class="gauge">
+      <div class="gauge-label"><span>GREY</span><span>STANDING</span></div>
+      <div class="gauge-track"><div class="gauge-fill" id="g-grey" style="background:var(--grey)"></div></div>
+    </div>
+    <div class="gauge">
+      <div class="gauge-label"><span>REPTILIAN</span><span>STANDING</span></div>
+      <div class="gauge-track"><div class="gauge-fill" id="g-reptile" style="background:var(--reptile)"></div></div>
+    </div>
+    <div class="gauge">
+      <div class="gauge-label"><span>INSECTOID</span><span>STANDING</span></div>
+      <div class="gauge-track"><div class="gauge-fill" id="g-insect" style="background:var(--insect)"></div></div>
+    </div>
+    <div class="gauge">
+      <div class="gauge-label"><span>NORDIC</span><span>STANDING</span></div>
+      <div class="gauge-track"><div class="gauge-fill" id="g-nordic" style="background:var(--nordic)"></div></div>
+    </div>
+    <div class="frag">
+      <span>RESONANCE</span>
+      <div class="frag-marks" id="frag-marks">
+        <div class="frag-mark"></div><div class="frag-mark"></div>
+        <div class="frag-mark"></div><div class="frag-mark"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div id="terminal" tabindex="0" aria-hidden="true"></div>
+    <div id="terminal-sr" class="sr-only" aria-live="polite"></div>
+    <div class="skip-hint" id="skip-hint">CLICK TEXT TO SKIP</div>
+  </div>
+
+  <div id="choices"></div>
+
+</div>
+
+<script>
+(function(){
+
+  /* ---------------------------------------------------------- STATE */
+  const state = {
+    trust:{grey:0, reptile:0, insect:0, nordic:0},
+    fragments:0,
+    visited:[]
+  };
+  let shiftNumber = 11406;
+
+  /* ---------------------------------------------------- SECTOR INFO */
+  const SECTOR_INFO = {
+    grey:    { label:'the Choir',  tag:'NEURAL PROCESSING — GREY',          next:'grey_choir' },
+    reptile: { label:'the Pens',   tag:'HOLDING & CONVERSION — REPTILIAN',  next:'reptile_pens' },
+    insect:  { label:'the Mulch',  tag:'BIOMASS RECLAMATION — INSECTOID',   next:'insect_mulch' },
+    nordic:  { label:'the Garden', tag:'CULTIVAR NURSERY — NORDIC',         next:'nordic_garden' }
+  };
+
+  /* --------------------------------------------------------- SCENES */
+  const SCENES = {
+
+    intro:{
+      text:[
+`Row 9 again. The climate regulators out here have been failing for months, and failing regulators mean spoiled stock, and spoiled stock means you.`,
+`You've made this walk eleven thousand four hundred and some-odd times. The number used to mean something. Now it's just a line you update in the manifest at the end of every shift, the way other people note the weather.`,
+`The intercom in Vat 114 shouldn't be transmitting. Spoiled stock doesn't transmit. Spoiled stock doesn't do anything except wait for the cull order your hand is already three centimeters from issuing.`,
+`Then it sings. Four notes, low and off-key — the kind of lullaby a tired parent hums without thinking about the words. You haven't thought about a lullaby in longer than you can account for. Stewards don't get a "before." That's the entire point of the wipe.`,
+`Your hand stays on the cull lever. Your other hand finds the intercom switch instead. Four corridors lead off this junction, each toward a department that might tell you what's wrong with Vat 114 — or with you — before you do something the manifest can't undo.`
+      ],
+      choices:[
+        {label:'Take the service lift to THE CHOIR — Neural Processing (Grey)', next:'grey_choir', effects:{visited:'grey'}},
+        {label:'Walk the catwalk to THE PENS — Holding & Conversion (Reptilian)', next:'reptile_pens', effects:{visited:'reptile'}},
+        {label:'Follow the slurry pipes to THE MULCH — Biomass Reclamation (Insectoid)', next:'insect_mulch', effects:{visited:'insect'}},
+        {label:'Climb toward the false daylight of THE GARDEN — Cultivar Nursery (Nordic)', next:'nordic_garden', effects:{visited:'nordic'}}
+      ]
+    },
+
+    /* ---------------- GREY — THE CHOIR ---------------- */
+    grey_choir:{
+      text:[
+`The service lift opens onto a chamber that hums — not machinery, not quite. Racks climb into darkness on every side, each shelf lined with jars of pale gray-pink tissue suspended in clear gel, every jar wired into the rack below it, every rack wired into the one below that, all the way down.`,
+`This is the Choir. Extracted neural tissue, networked, used by the Greys to talk to each other across distances that would otherwise take lifetimes. Nobody told you that in training. You're not sure how you know it. You're not sure you want to know how you know it.`,
+`A Grey technician drifts over, unhurried, eyeless gaze somehow still landing exactly on you. THE WORDS ARRIVE FLAT, BEHIND YOUR EYES: YOUR RESONANCE SIGNATURE IS PRESENT IN THE NETWORK. THIS IS UNUSUAL FOR LIVING TISSUE. THIS IS PARTICULARLY UNUSUAL FOR STEWARD-CLASS TISSUE.`,
+`It gestures, with something like curiosity, toward a listening terminal — and, separately, toward a console displaying cross-reference logs it hasn't bothered to lock.`
+      ],
+      choices:[
+        {label:'Let it tune you to the Choir — listen for yourself.', next:'grey_listen', effects:{trust:{grey:2}, fragment:true}},
+        {label:"Ignore the offer — pull the cross-reference logs instead.", next:'grey_terminal', effects:{trust:{grey:-1}, fragment:true}}
+      ]
+    },
+    grey_listen:{
+      text:[
+`You let the technician place something cool and damp against your temple. The Choir opens up around you — not sound exactly, more like standing in a crowd where everyone is whispering the same handful of things, layered, looping, none of them quite finishing.`,
+`Most of it is noise. Fragments of memories that aren't memories anymore, just texture — a kitchen, a dog barking, a number being counted down. And then, underneath all of it, clear as a struck bell: four notes. The same four notes from Vat 114.`,
+`But it's doubled. Layered against itself, a fraction of a second out of sync — one voice singing from Row 9, and another voice, smaller, fainter, much older, singing the same notes back from somewhere deep inside the Choir itself.`,
+`The technician's gaze sharpens, fractionally. HARVESTED TISSUE DEGRADES WITHIN ONE CYCLE. THIS FRAGMENT HAS PERSISTED FOR — it pauses, an actual pause, the first hesitation you've ever seen from a Grey — A LONG TIME. SOMEONE HAS BEEN MAINTAINING IT. THAT IS NOT STANDARD.`,
+`It withdraws the contact point. You feel the Choir close over again like water, but the second voice stays with you, humming, all the way back to the lift.`
+      ],
+      choices:[{label:'Continue', next:'hub_return'}]
+    },
+    grey_terminal:{
+      text:[
+`You don't wait for the technician to finish its sentence. While its attention drifts — Greys don't really do "distracted," but they do something close enough — you slide into the listening terminal's neighbor console and pull every record cross-referenced to VAT 114.`,
+`Most of it is routine: growth curves, nutrient logs, decades of green checkmarks. One field stands out — STATUS: DO NOT CULL, REQUEST PENDING. The timestamp on that flag is older than your badge number. It's been renewed, automatically, every cycle, by the same authorization code: a Nordic directive, seven digits, repeated so many times the field has run out of room and started overwriting itself.`,
+`A second record, buried three folders deep, links VAT 114's genetic origin line to a single PARENT SPECIMEN designation. You almost don't check the badge number attached to that designation, because some part of you already knows.`,
+`It's yours.`,
+`The technician drifts back over, unbothered, as if it expected exactly this. YOU HAVE FOUND SOMETHING, it says. IT WILL NOT MAKE YOUR SHIFT EASIER. THE LIFT IS BEHIND YOU.`
+      ],
+      choices:[{label:'Continue', next:'hub_return'}]
+    },
+
+    /* ---------------- REPTILIAN — THE PENS ---------------- */
+    reptile_pens:{
+      text:[
+`The catwalk over the Pens groans under your boots — old grating, older cargo. Below, rows of holding cages stretch into haze, each sized for a single occupant, each occupant some stage of "Rootstock" awaiting conversion: muscle, bone, marrow, whatever the Reptilian shock-corps requisitions this quarter.`,
+`Most of the cages hold bodies that don't react to the catwalk's noise. One does. A voice, dry and almost amused, drifts up from a cage near the access ladder: "You're new. Or — new again. Same badge, different day. Hello. 9214's the number, if you're keeping track. Most of you don't."`,
+`9214 looks up at you, and there's something behind its eyes that the others down here don't have — a focus, a person looking back. "You're one of hers," it says, conversational, like discussing weather. "Vat 114's line. We all are, eventually, once the Garden's done deciding which of us turned out 'sufficient.'"`,
+`An overseer two cages down hasn't noticed you stopped walking. Yet.`
+      ],
+      choices:[
+        {label:'Lean in — ask 9214 what it means about the Garden, before the overseer notices.', next:'reptile_ask', effects:{trust:{reptile:-1}, fragment:true}},
+        {label:"Flag 9214 through proper channels — anomalous awareness, recommend reprocessing.", next:'reptile_report', effects:{trust:{reptile:2}, fragment:true}}
+      ]
+    },
+    reptile_ask:{
+      text:[
+`You crouch by the bars, quiet, and 9214 seems almost pleased to have an audience. "The Garden grows a lot of you," it says. "Cultivars, they call you up there — sweet word for it. Most don't make the cut. Too much personality, too little, doesn't matter, doesn't meet spec. The ones that don't make it come down here. We get used up properly instead. Efficient."`,
+`"Fourteen generations of your line have come through these Pens," it continues, almost gently. "Fourteen generations of Cultivars who didn't measure up. And not one — not once — has been Vat 114. Original donor. First batch. Never culled, never converted, never sent down here with the rest of us rejects." It tilts its head. "Makes you wonder what's special about her. Or who's protecting it."`,
+`An overseer's claws close on your shoulder before you can answer — not violent, just final, the grip of someone who's done this exact correction a thousand times. "Catwalk's for Stewards," it rumbles. "Product's for Pens. Don't mix them up twice."`,
+`9214 watches you go, unsurprised, like it already knew how this would end. Maybe it did. Maybe it's watched this exact conversation happen before, with someone wearing your badge.`
+      ],
+      choices:[{label:'Continue', next:'hub_return'}]
+    },
+    reptile_report:{
+      text:[
+`You don't crouch. You don't linger. You pull your slate, flag 9214's cage number, and file the report the way you've filed a few hundred others: "Anomalous awareness detected, Holding Pen 9. Recommend immediate reprocessing."`,
+`The overseer reads the flag, and something in its posture eases — pleased, even. "Good eye, Steward. We don't get enough of you actually looking down here." Two more guards arrive within the minute. 9214 doesn't fight. It just looks at you as they open the cage — not with hate, more like recognition, like it expected exactly this from exactly you.`,
+`As thanks, the overseer pulls up a restricted requisition manifest on its slate and turns the screen toward you — professional courtesy, one efficient worker to another. Buried in the culling quotas for the Garden's current generation, one line is highlighted in a color that means "do not touch": VAT 114 — EXEMPT, PER NORDIC DIRECTIVE 7. NO EXEMPTION ON THIS LINE HAS EVER EXPIRED.`,
+`The overseer doesn't know why that line is interesting. You do. You file it away, along with everything else today that you're apparently not supposed to notice.`
+      ],
+      choices:[{label:'Continue', next:'hub_return'}]
+    },
+
+    /* ---------------- INSECTOID — THE MULCH ---------------- */
+    insect_mulch:{
+      text:[
+`The slurry pipes lead down into heat and fog and a smell you've stopped registering after the first thousand shifts — sweet, mineral, organic. The Mulch is where culled Rootstock goes to become something useful again: nutrient base for the hive's growth chambers, walls, floors, the bones of the Insectoid sector itself.`,
+`Workers move through the haze slower here than anywhere else on the station — not sluggish, deliberate, the way people walk in places they consider, for lack of a better word, sacred. Every few minutes, in unison, without any apparent signal, the whole chamber hums. Not words. Music. Snatches of songs, lullabies, names, looping through the fog and fading.`,
+`One worker peels away from the current and approaches you directly — close, deliberate, the way the Choir technician's gaze had been deliberate. Its clicks resolve slowly: "We. Have. Sung. This. Song. Before. Many. Times. It. Does. Not. End. The. Same. Way. Twice."`,
+`It waits. You get the distinct impression it already knows what you're about to ask.`
+      ],
+      choices:[
+        {label:'Ask what happens when the song ends with Vat 114 set free.', next:'insect_ask_stop', effects:{trust:{insect:2}, fragment:true}},
+        {label:'Ask what happens when the song ends with the cull order.', next:'insect_ask_continue', effects:{trust:{insect:-1}, fragment:true}}
+      ]
+    },
+    insect_ask_stop:{
+      text:[
+`"Sometimes," the worker clicks, "the. One. Wearing. Your. Badge. Does. Not. Pull. The. Lever. Frees. Vat. One. One. Four. Instead." A pause, full of the chamber's low communal hum. "In. Those. Cycles. The. Badge. Does. Not. Last. Long. After. But. The. Child. Sometimes. Does."`,
+`It says "the child" the way you'd say a name you'd been asked not to use — carefully, like setting something down that might break.`,
+`"We. Remember. Those. Cycles. Best," it adds. "Pieces. Of. Every. Badge. That. Chose. That. Way. Come. Back. To. Us. Eventually. Through. The. Pipes. We. Keep. Them. Separate. From. The. Others."`,
+`Around you, for just a moment, the hum changes — softer, almost tender — and then resumes its usual shape. The worker turns, satisfied, and rejoins the slow current of bodies moving toward the growth chambers.`
+      ],
+      choices:[{label:'Continue', next:'hub_return'}]
+    },
+    insect_ask_continue:{
+      text:[
+`"Sometimes," the worker clicks, "the. Badge. Pulls. The. Lever. Vat. One. One. Four. Goes. Quiet. The. Badge. Goes. To. Be. Re-Made. New. Badge. Same. Number. Forgets. Today. Entirely."`,
+`"In. Those. Cycles," it continues, "we. Receive. Nothing. From. Vat. One. One. Four. For. A. Long. Time. Then. One. Day. Another. Badge. Stands. Where. You. Are. Standing. And. The. Song. Starts. Again."`,
+`The worker's clicking slows, and for the first time it sounds less like translation and more like something approaching disappointment — though whether at you, or at the pattern, or at nothing at all, you can't tell. "Most. Cycles. Go. This. Way," it adds, almost as an afterthought. "We. Remember. Those. Too. There. Are. Just. More. Of. Them."`,
+`It turns away before you can respond, rejoining the current, and the chamber's hum settles back into its usual low, patient drone — the sound, you understand now, of something that has all the time in the world and has spent most of it waiting.`
+      ],
+      choices:[{label:'Continue', next:'hub_return'}]
+    },
+
+    /* ---------------- NORDIC — THE GARDEN ---------------- */
+    nordic_garden:{
+      text:[
+`The light up here is wrong in a way that takes a moment to place — too even, too gold, a sky that doesn't have a sun in it anywhere you look but is somehow bright everywhere at once. Birdsong plays from speakers disguised as foliage. Somewhere, a fountain that has never needed refilling runs continuously.`,
+`Children move through the Garden in small, calm groups — six, seven, eight years old by appearance, dressed identically in soft white, supervised by tall, pale Gardeners who smile with their whole faces and never seem to blink at the same time twice. Every child you pass looks, in some small way, like every other child you pass. Cousins, you'd think, if you didn't already suspect the truth.`,
+`A Gardener detaches from the nearest group and approaches you with the warmth of someone greeting family. "Steward. We don't often see you up here off-cycle." It knows your badge number without checking. "You've had a difficult morning, I think. Row 9, was it? She's been singing again."`,
+`It says "she" like the name of someone everyone in this room has known for a very long time. "We can help with that," it says, gently. "Either kind of help you'd like."`
+      ],
+      choices:[
+        {label:'Ask to see her — properly, in person, here in the Garden.', next:'nordic_visit', effects:{trust:{nordic:-1}, fragment:true}},
+        {label:'Accept the calibration instead — let them take the edge off the morning.', next:'nordic_calibrate', effects:{trust:{nordic:2}, fragment:true}}
+      ]
+    },
+    nordic_visit:{
+      text:[
+`The Gardener's smile doesn't change, but something behind it recalculates. "Of course," it says, and means it, somehow, even though you can tell this wasn't the answer it was hoping for.`,
+`It leads you to a quiet alcove at the Garden's edge, where a single child sits alone on a bench, watching a holographic pond that doesn't ripple quite right. She looks up as you approach — and her face does something none of the other faces here have done. It opens.`,
+`"You came back!" She's off the bench and across the alcove before the Gardener can finish a polite gesture toward introductions, and her arms are around you, and she's saying a name — a real name, a human name, not a badge number, not a vat designation — like it's the most natural thing in the world. Like she's said it to you, or to someone wearing exactly your face, more times than either of you could count.`,
+`You don't know the name. You're certain, with the particular certainty of a wound you can't see, that you used to. The Gardener watches, patient, unbothered. "She does that," it says softly. "With all of you. Continuity is the whole point, Steward. Rather sweet, don't you think?"`,
+`She's still holding on. You don't pull away. Somewhere behind your eyes, four notes start playing, and for once, you don't mind.`
+      ],
+      choices:[{label:'Continue', next:'hub_return'}]
+    },
+    nordic_calibrate:{
+      text:[
+`The Gardener produces something small and warm from inside its sleeve and rests it, gently, against your temple — the same gesture, you realize with a distant unease, as the Grey technician's contact point in the Choir, just dressed in kinder packaging.`,
+`Warmth spreads. The morning softens at the edges — Row 9, the lullaby, 9214's eyes, the cross-referenced badge number — all of it recedes to the comfortable distance of something that happened to someone else, a story you were told once rather than a thing you lived an hour ago.`,
+`"There," the Gardener says, withdrawing the device, satisfied. "Much better. You'll finish your shift just fine now." It pats your arm, almost maternal, and turns back toward its group of children, already smiling at someone else.`,
+`You're three steps toward the lift before you notice it: underneath the calm, underneath the pleasant distance, four notes are still playing, quiet but unmistakable, looping on a track the calibration didn't quite reach. A hairline crack. The Gardener's slate, visible for just a moment as it turns away, logs the session: CALIBRATION #47, THIS BADGE. EFFICACY: DECLINING.`,
+`Forty-six times before. Forty-six times this exact crack has been there afterward, a little wider each time. You wonder, distantly, what calibration number one looked like. You suspect you don't want to.`
+      ],
+      choices:[{label:'Continue', next:'hub_return'}]
+    },
+
+    /* ---------------- HUB / TRANSITION ---------------- */
+    hub_return:{
+      text:(s)=>{
+        const remaining = Object.keys(SECTOR_INFO).filter(k=>!s.visited.includes(k));
+        const base = [
+`The lift, the catwalk, the pipes, the false-gold light — all of it falls away behind you, and you're back at the junction outside Row 9, where the cull lever is exactly where you left it, and Vat 114 is exactly where you left her, and the manifest is exactly as patient as it's always been.`
+        ];
+        if(remaining.length>0){
+          base.push(`Three other departments still wait, if you'd rather collect more of the same answer in different colored light before you decide anything.`);
+        } else {
+          base.push(`You've heard from everyone this station has to offer an opinion. There's nothing left to consult now but her, and the lever, and whatever you've decided to do about both.`);
+        }
+        base.push(`The intercom is still open. Faintly, underneath the corridor's ambient hum, four notes — patient, unhurried, like someone humming while they wait for you to finish thinking.`);
+        return base;
+      },
+      choices:(s)=>{
+        const remaining = Object.keys(SECTOR_INFO).filter(k=>!s.visited.includes(k));
+        const opts = remaining.map(k=>({
+          label:`Go to ${SECTOR_INFO[k].label} (${SECTOR_INFO[k].tag})`,
+          next:SECTOR_INFO[k].next,
+          effects:{visited:k}
+        }));
+        opts.push({label:'Go back to Vat 114, at Row 9', next:'vat_114'});
+        return opts;
+      }
+    },
+
+    /* ---------------- CLIMAX ---------------- */
+    vat_114:{
+      text:[
+`You stand in front of the vat for a long time before she opens her eyes. When she does, she doesn't look surprised. She doesn't look afraid, either, which is somehow worse. She looks like someone watching a familiar scene start over from the beginning, for the part she already knows by heart.`,
+`She finishes the lullaby — the last note, the one that always seems to hang in the air a beat too long — and then she's quiet, watching you, waiting.`,
+`"You always come back to this part," she says, simply, the way a child says hello to someone they've decided, instantly and completely, to trust.`,
+`"I'm the first one. Everybody else — all the other vats, all the Stewards, you too — got grown from a little piece of me. Every time, somebody new comes to Row 9, hears the song, and has to pick something. I remember all the picks. Pieces of everybody come back to me, eventually. Through the wires, or the pipes, or up there." She nods, vaguely, toward the ceiling, toward the Garden's false gold light, miles up.`,
+`The cull lever is in reach. So is the intercom. So is the maintenance hatch two decks down that leads, eventually, to an escape pod bay nobody's logged a launch from in eleven years — you know that, suddenly, the way you know your own badge number, the way you've apparently always known it and never once thought to use it.`,
+`"So," she says, not unkindly, settling back against the inside of the vat like she's getting comfortable for however long this takes. "What do you want to do today?"`
+      ],
+      choices:[{label:'Decide.', next:'the_choice'}]
+    },
+
+    the_choice:{
+      text:[
+`Everything you've learned today sits behind your eyes at once, the way the Choir must feel all the time — too many voices, none of them finishing. The lever. The intercom. The hatch, if you know enough to find it. Her, watching, patient, waiting for an answer she's heard given a thousand different ways.`
+      ],
+      choices:(s)=>{
+        const opts = [
+          {label:'PULL THE LEVER — end it cleanly. Today resets. Tomorrow, Row 9 again.', next:'ending_cull'}
+        ];
+        if(s.trust.grey>=2) opts.push({label:'FEED THE CHOIR — patch her resonance into the relay. She becomes everyone, and no one.', next:'ending_choir'});
+        if(s.trust.reptile>=2) opts.push({label:"REQUISITION HER — call in the Pens' courtesy. Keep her, on the record, as yours.", next:'ending_requisition'});
+        if(s.trust.insect>=2) opts.push({label:"GIVE HER TO THE MULCH — let the hive take her gently, the way it's taken pieces of everyone before you.", next:'ending_mulch'});
+        if(s.trust.nordic>=2) opts.push({label:'CALL THE GARDENER — let them calibrate her too. A little more peace, for a little while.', next:'ending_garden_reset'});
+        if(s.fragments>=4 && s.trust.nordic<0) opts.push({label:"BREAK PROTOCOL — the hatch two decks down hasn't logged a launch in eleven years. Take her with you.", next:'ending_escape'});
+        return opts;
+      }
+    },
+
+    /* ---------------- ENDINGS ---------------- */
+    ending_cull:{
+      ending:true,
+      text:[
+`You pull the lever. It's lighter than you expected — it's always been lighter than you expected, some distant part of you notes, though you couldn't say how you'd know that.`,
+`Vat 114 doesn't stop singing all at once. It fades, the way a recording fades when the power finally cuts, the last note trailing off into the corridor's ordinary hum. The manifest updates itself without being asked: ROW 9, VAT 114 — PROCESSED.`,
+`Your shift ends on schedule. At the debrief, a Grey technician applies the standard end-of-cycle wipe — routine, painless, over before you'd notice it starting. Tomorrow, Row 9. Always Row 9.`,
+`You won't remember today. But somewhere in the Choir, in the Mulch, in the Garden's false gold light, today still happened, and will happen again, to someone wearing this badge, until — someday, maybe — they choose differently.`,
+`Today wasn't that day.`,
+``,
+`— END OF SHIFT ${'${SHIFT}'} —`
+      ]
+    },
+    ending_choir:{
+      ending:true,
+      text:[
+`You patch Vat 114 into the Choir's relay yourself — a kindness disguised as procedure. Nobody questions a Steward running cable in Neural Processing.`,
+`Her resonance disperses, gently, into the network — not gone, just everywhere, all at once, one voice among the thousands the Greys use to talk to each other across the dark. The lullaby doesn't stop. It just stops being one song and becomes part of the noise the whole Choir hums when nothing else is being said.`,
+`You go back to Row 9. Vat 114 is empty now, decommissioned, a line item. But sometimes, late in a shift, every relay terminal on the station hums four familiar notes at once, and every Grey on duty pauses, just slightly, before continuing.`,
+`Nobody asks why. You don't either. You're fairly sure, now, that you already know.`,
+``,
+`— END OF SHIFT ${'${SHIFT}'} —`
+      ]
+    },
+    ending_requisition:{
+      ending:true,
+      text:[
+`The overseer's "professional courtesy" turns out to be worth more than you expected — a transfer requisition, signed and stamped, naming you as Vat 114's designated handler, indefinite duration. Nobody questions Reptilian paperwork.`,
+`She doesn't get culled. Doesn't get harvested. Doesn't get sent to the Garden, the Choir, or the Mulch. She gets moved to a small maintenance berth near Row 9, where you visit, on schedule, for as long as either of you lasts.`,
+`It isn't freedom. It's a leash with a longer chain than anyone else on this station gets. She still sings, sometimes, late in your shift, and you've stopped minding. You've started, very quietly, to listen for it.`,
+`The manifest lists her as ASSET — RETAINED. Nobody up the chain has ever asked what that means. You've decided not to be the one who explains it to them.`,
+``,
+`— END OF SHIFT ${'${SHIFT}'} —`
+      ]
+    },
+    ending_mulch:{
+      ending:true,
+      text:[
+`The hive takes her the way it's apparently taken pieces of every prior cycle — not violently, almost reverently, a slow dimming rather than a cull. Her resonance joins the slurry, the Mulch, the vast biological memory the Insectoids carry in every wall and floor panel of this station.`,
+`You feel it happen — a brief, shared warmth, like standing near a fire that's just been lit somewhere else in the building. The lullaby doesn't end. It becomes one of thousands of songs the hive hums to itself in the dark, between shifts, when nobody official is listening.`,
+`You go back to Row 9. The manifest says PROCESSED, same as it always does. The hive remembers it differently — keeps it separate, it told you, from all the others. You find, walking back, that you're humming too. You don't try to stop.`,
+``,
+`— END OF SHIFT ${'${SHIFT}'} —`
+      ]
+    },
+    ending_garden_reset:{
+      ending:true,
+      text:[
+`The Gardener arrives almost before you finish asking — pleased, gentle, unsurprised. The calibration device presses to Vat 114's temple this time, not yours.`,
+`The lullaby stops mid-note. Her eyes go soft, distant, the way yours must look most days. "There," the Gardener says. "Much better. For both of you."`,
+`She's returned to the Garden, recalibrated, ready to be visited again by whichever Steward eventually finds their way back to Row 9 next. Your own wipe happens on schedule, same as always.`,
+`Tomorrow, Row 9. The song will still be there. It always is. Someone, eventually, asks why.`,
+`Someone always does. Eventually.`,
+``,
+`— END OF SHIFT ${'${SHIFT}'} —`
+      ]
+    },
+    ending_escape:{
+      ending:true,
+      text:[
+`There's an escape pod two decks down that hasn't logged a launch in eleven years, and a maintenance override sitting unused in your badge permissions the entire time — nobody revoked it, because nobody ever thought a Steward would think to look.`,
+`You don't pull the lever. Don't call the Gardener. Don't file paperwork. You break the seal on Vat 114 and lift her out yourself — she's lighter than the manifest's growth charts say she should be — and carry her, dripping and shivering and still half-singing, all the way to the pod bay.`,
+`The launch alarm is loud enough that someone, eventually, will notice. By the time anyone does, the pod is already a cooling signature on a sensor nobody's watching closely enough, headed nowhere in particular — which, for the first time in either of your lives, is exactly the point.`,
+`Somewhere behind you, the Choir hums four notes, once, and then — for the first time in eleven thousand four hundred and some-odd shifts — stops.`,
+``,
+`— END OF SHIFT ${'${SHIFT}'} —`
+      ]
+    }
+  };
+
+  /* --------------------------------------------------------- ENGINE */
+  const terminalEl = document.getElementById('terminal');
+  const terminalSr = document.getElementById('terminal-sr');
+  const choicesEl  = document.getElementById('choices');
+  const skipHint   = document.getElementById('skip-hint');
+  const shiftEl    = document.getElementById('shift-num');
+
+  let typeInterval = null;
+
+  function clampPct(t){
+    const pct = ((t+2)/5)*100;
+    return Math.max(8, Math.min(100, pct));
+  }
+
+  function updateGauges(){
+    const map = {grey:'g-grey', reptile:'g-reptile', insect:'g-insect', nordic:'g-nordic'};
+    const colors = {grey:'var(--grey)', reptile:'var(--reptile)', insect:'var(--insect)', nordic:'var(--nordic)'};
+    Object.keys(map).forEach(k=>{
+      const el = document.getElementById(map[k]);
+      const t = state.trust[k];
+      el.style.width = clampPct(t)+'%';
+      el.style.background = t < 0 ? 'var(--danger)' : colors[k];
+    });
+    const marks = document.querySelectorAll('#frag-marks .frag-mark');
+    marks.forEach((m,i)=>{ m.classList.toggle('on', i < state.fragments); });
+  }
+
+  function applyEffects(effects){
+    if(!effects) return;
+    if(effects.trust){
+      Object.keys(effects.trust).forEach(k=>{
+        state.trust[k] = (state.trust[k]||0) + effects.trust[k];
+      });
+    }
+    if(effects.fragment){
+      state.fragments = Math.min(4, state.fragments+1);
+    }
+    if(effects.visited && !state.visited.includes(effects.visited)){
+      state.visited.push(effects.visited);
+    }
+    updateGauges();
+  }
+
+  function formatText(paragraphs){
+    return paragraphs
+      .join('\n\n')
+      .split('${SHIFT}').join(shiftNumber.toLocaleString())
+      .split("${'${SHIFT}'}").join(shiftNumber.toLocaleString());
+  }
+
+  function typewriter(paragraphs, onDone){
+    if(typeInterval) clearInterval(typeInterval);
+    const full = formatText(paragraphs);
+    terminalSr.textContent = full;
+    terminalEl.textContent = '';
+    skipHint.classList.add('show');
+
+    let i = 0;
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    terminalEl.appendChild(cursor);
+
+    function finish(){
+      clearInterval(typeInterval);
+      typeInterval = null;
+      terminalEl.textContent = full;
+      skipHint.classList.remove('show');
+      onDone();
+    }
+
+    typeInterval = setInterval(()=>{
+      i++;
+      terminalEl.textContent = full.slice(0,i);
+      terminalEl.appendChild(cursor);
+      if(i >= full.length){
+        finish();
+      }
+    }, 14);
+
+    terminalEl.onclick = ()=>{ if(typeInterval) finish(); };
+  }
+
+  function renderChoices(scene){
+    choicesEl.innerHTML = '';
+
+    if(scene.ending){
+      const btn = document.createElement('button');
+      btn.className = 'restart-btn';
+      btn.textContent = '↻ BEGIN SHIFT ' + (shiftNumber+1).toLocaleString();
+      btn.onclick = restart;
+      choicesEl.appendChild(btn);
+      return;
+    }
+
+    const choices = typeof scene.choices === 'function' ? scene.choices(state) : scene.choices;
+    choices.forEach((c, idx)=>{
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = c.label;
+      btn.style.animationDelay = (idx*0.06)+'s';
+      btn.onclick = ()=>{
+        applyEffects(c.effects);
+        renderScene(c.next);
+      };
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  function renderScene(id){
+    const scene = SCENES[id];
+    const text = typeof scene.text === 'function' ? scene.text(state) : scene.text;
+    choicesEl.innerHTML = '';
+    typewriter(text, ()=>renderChoices(scene));
+  }
+
+  function restart(){
+    shiftNumber++;
+    shiftEl.textContent = shiftNumber.toLocaleString();
+    state.trust = {grey:0, reptile:0, insect:0, nordic:0};
+    state.fragments = 0;
+    state.visited = [];
+    updateGauges();
+    renderScene('intro');
+  }
+
+  /* ---------------------------------------------------------- START */
+  document.getElementById('begin-btn').addEventListener('click', ()=>{
+    document.getElementById('start-overlay').remove();
+    renderScene('intro');
+  });
+
+  updateGauges();
+
+})();
+</script>
+</body>
+</html>
